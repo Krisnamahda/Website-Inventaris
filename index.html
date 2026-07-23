@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIMASET — Sistem Informasi Aset Desa Sembalun</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="assets/logo.png" alt="Logo Desa Sembalun">
+      <div>
+        <div class="name">SIMASET</div>
+        <div class="place">Desa Sembalun</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Menu</div>
+    <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" data-view="daftar" onclick="switchView('daftar')">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+      Daftar Aset
+    </button>
+    <button class="nav-item" data-view="tambah" onclick="switchView('tambah')">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      Tambah Aset
+    </button>
+    <button class="nav-item" data-view="peta" onclick="switchView('peta')">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9 20l-6-2.5V4l6 2.5 6-2.5 6 2.5v13.5l-6-2.5-6 2.5z"/><path d="M9 4.5v15.5M15 6.5V22"/></svg>
+      Peta Sebaran
+    </button>
+    <button class="nav-item" data-view="hapus" onclick="switchView('hapus')">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg>
+      Pengajuan Hapus
+      <span class="badge" id="navHapusBadge" style="display:none;">0</span>
+    </button>
+
+    <div class="sidebar-foot">
+      <div class="role-box">
+        <div class="cur" id="roleLabel">Mode: Warga</div>
+        <div class="role-switch">
+          <button id="btnUser" class="active" onclick="setRole('user')">Warga</button>
+          <button id="btnAdmin" onclick="tryAdminLogin()">Admin</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="view-dashboard" class="view active">
+
+      <div class="hero">
+        <div class="hero-inner">
+          <div class="eyebrow">Pemerintah Desa Sembalun</div>
+          <h1>Inventaris aset desa,<br>terekap dan terpantau.</h1>
+          <p>Rekap kekayaan milik desa — tanah, peralatan, gedung, jaringan, dan aset tetap lainnya — dalam satu sistem yang transparan untuk warga dan mudah dikelola untuk admin.</p>
+        </div>
+        <svg class="hero-art" viewBox="0 0 500 300" preserveAspectRatio="xMaxYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffb199" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#EB5841" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="345" cy="70" r="70" fill="url(#sunGlow)"/>
+          <circle cx="345" cy="70" r="30" fill="#EB5841"/>
+          <path d="M420 40 q10 -6 20 0 M440 55 q10 -6 20 0" stroke="#ffcbb8" stroke-width="2" fill="none" opacity="0.8"/>
+          <path d="M110 300 L225 110 L270 158 L328 82 L500 300 Z" fill="#173d1f" opacity="0.92"/>
+          <path d="M0 300 L85 195 L145 235 L225 145 L330 300 Z" fill="#1a4526" opacity="0.75"/>
+          <!-- sawah terasering / rice terrace lines -->
+          <path d="M0 210 Q90 200 180 212 T360 208 T500 212" stroke="#2d5a37" stroke-width="3" fill="none" opacity="0.55"/>
+          <path d="M0 228 Q95 218 190 230 T370 226 T500 230" stroke="#2d5a37" stroke-width="3" fill="none" opacity="0.5"/>
+          <path d="M0 246 Q100 236 200 248 T380 244 T500 248" stroke="#2d5a37" stroke-width="3" fill="none" opacity="0.45"/>
+          <path d="M0 300 Q120 250 240 285 T500 270 L500 300 L0 300 Z" fill="#7F9EEA" opacity="0.55"/>
+          <path d="M0 300 Q140 270 260 300 T500 290 L500 300 L0 300 Z" fill="#7F9EEA" opacity="0.35"/>
+          <path d="M60 60 q7 -8 14 0 M64 58 q7 -8 14 0" stroke="#c3d4c6" stroke-width="1.6" fill="none" opacity="0.55"/>
+        </svg>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="label"><span class="mini-ic mini-forest"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg></span>Total Aset</div>
+          <div class="value" id="statTotalAset">–</div>
+          <div class="sub" id="statTotalUnit">unit tercatat</div>
+        </div>
+        <div class="card c-sunrise">
+          <div class="label"><span class="mini-ic mini-sunrise"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></span>Total Nilai Aset</div>
+          <div class="value" id="statTotalNilai">–</div>
+          <div class="sub">estimasi nilai perolehan</div>
+        </div>
+        <div class="card c-good">
+          <div class="label"><span class="mini-ic mini-good"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>Kondisi Baik</div>
+          <div class="value" id="statBaik">–</div>
+          <div class="sub" id="statBaikPct">– dari total aset</div>
+          <div class="mini-bar"><div class="mini-bar-fill good" id="barBaik" style="width:0%"></div></div>
+        </div>
+        <div class="card c-bad">
+          <div class="label"><span class="mini-ic mini-bad"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>Kurang Baik</div>
+          <div class="value" id="statRusak">–</div>
+          <div class="sub" id="statRusakPct">perlu tindak lanjut</div>
+          <div class="mini-bar"><div class="mini-bar-fill bad" id="barRusak" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <h3>Kondisi Aset</h3>
+          <p class="desc">Baik vs kurang baik</p>
+          <div class="chart-box"><canvas id="chartKondisi"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>Kategori (KIB)</h3>
+          <p class="desc">Sebaran menurut Kartu Inventaris Barang</p>
+          <div class="chart-box"><canvas id="chartKategori"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>Perolehan per Tahun</h3>
+          <p class="desc">Jumlah unit masuk per tahun</p>
+          <div class="chart-box"><canvas id="chartTahun"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Cara Perolehan</h3>
+        <p class="desc">Nilai aset — pembelian vs bantuan</p>
+        <div class="chart-box" style="height:160px;"><canvas id="chartPerolehan"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ============ DAFTAR ASET ============ -->
+    <section id="view-daftar" class="view">
+
+      <!-- Sub-view 1: kategori grid -->
+      <div id="daftarKategoriView">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Data Aset</div>
+            <h2>Daftar Aset per Kategori</h2>
+            <p>Pilih kategori untuk melihat rincian aset di dalamnya</p>
+          </div>
+        </div>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+
+      <!-- Sub-view 2: tabel aset dalam kategori -->
+      <div id="daftarTabelView" style="display:none;">
+        <div class="breadcrumb">
+          <button onclick="showCategoryGrid()">
+            <svg class="ic" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M15 18l-6-6 6-6"/></svg>
+            Daftar Aset
+          </button>
+          <span class="sep">/</span>
+          <span class="cur" id="breadcrumbCat">Kategori</span>
+        </div>
+        <div class="page-head">
+          <div>
+            <h2 id="tabelKatTitle">Kategori</h2>
+            <p id="tabelKatDesc">Rincian aset dalam kategori ini</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="f-group" style="min-width:190px;">
+            <label>Cari nama / kode</label>
+            <input type="text" id="fSearch" placeholder="mis. Laptop, Tanah..." oninput="renderTable()">
+          </div>
+          <div class="f-group">
+            <label>Tahun Perolehan</label>
+            <select id="fTahun" onchange="renderTable()"><option value="">Semua</option></select>
+          </div>
+          <div class="f-group">
+            <label>Cara Perolehan</label>
+            <select id="fCara" onchange="renderTable()"><option value="">Semua</option></select>
+          </div>
+          <div class="f-group">
+            <label>Kondisi</label>
+            <select id="fKondisi" onchange="renderTable()">
+              <option value="">Semua</option>
+              <option value="Baik">Baik</option>
+              <option value="Kurang Baik">Kurang Baik</option>
+            </select>
+          </div>
+          <button class="btn btn-ghost" onclick="resetFilter()">Reset</button>
+          <button class="btn btn-forest" onclick="downloadCSV()">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v13m0 0l-4-4m4 4l4-4"/><path d="M4 18v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            Unduh CSV
+          </button>
+        </div>
+
+        <div class="table-panel">
+          <div class="table-head">
+            <h3>Data Aset</h3>
+            <span class="count" id="tableCount">0 aset</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode Barang</th><th>Nama Barang</th><th>Cara Perolehan</th>
+                  <th>Tahun</th><th>Jumlah</th><th>Nilai (Rp)</th><th>Kondisi</th><th>Keterangan</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAMBAH ASET (ADMIN) ============ -->
+    <section id="view-tambah" class="view">
+      <div id="adminLockedTambah" class="login-gate">
+        <svg class="ic-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <h3>Khusus Admin</h3>
+        <p>Beralih ke Mode Admin di kiri bawah untuk menambah aset.</p>
+        <button class="btn btn-forest" style="width:100%;" onclick="tryAdminLogin()">Masuk sebagai Admin</button>
+      </div>
+
+      <div id="adminAreaTambah" class="view" style="display:none;">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Kelola Data</div>
+            <h2>Tambah Aset Baru</h2>
+            <p>Data langsung tersimpan dan tampil di Dashboard & Daftar Aset</p>
+          </div>
+        </div>
+
+        <div class="admin-note">
+          ⚠️ <div>Data tersimpan di <b>localStorage browser</b> versi ini — cocok untuk demo/testing. Untuk produksi (banyak admin/perangkat), sambungkan ke Google Sheets/database — lihat <b>README.md</b>.</div>
+        </div>
+
+        <div class="panel">
+          <div class="form-grid">
+            <div class="f2"><label>Kode Barang</label><input id="inKode" placeholder="mis. 02.06.01.05.08"></div>
+            <div class="f2 full"><label>Nama Barang</label><input id="inNama" placeholder="mis. Kursi Rapat Kayu"></div>
+            <div class="f2">
+              <label>Kategori (KIB)</label>
+              <select id="inKib">
+                <option value="KIB A">KIB A — Tanah</option>
+                <option value="KIB B">KIB B — Peralatan & Mesin</option>
+                <option value="KIB C">KIB C — Gedung & Bangunan</option>
+                <option value="KIB D">KIB D — Jalan, Irigasi, Jaringan</option>
+                <option value="KIB E">KIB E — Aset Tetap Lainnya</option>
+              </select>
+            </div>
+            <div class="f2"><label>Merk / Tipe</label><input id="inMerk" placeholder="-"></div>
+            <div class="f2">
+              <label>Cara Perolehan</label>
+              <select id="inCara"><option>Pembelian</option><option>Bantuan</option></select>
+            </div>
+            <div class="f2"><label>Tahun Perolehan</label><input id="inTahun" type="number" placeholder="2026" min="1990" max="2100"></div>
+            <div class="f2"><label>Ukuran / Konstruksi</label><input id="inUkuran" placeholder="mis. 100 x 60"></div>
+            <div class="f2"><label>Satuan</label><input id="inSatuan" placeholder="mis. unit, m2, cm"></div>
+            <div class="f2"><label>Jumlah</label><input id="inJumlah" type="number" value="1" min="1"></div>
+            <div class="f2"><label>Nilai / Harga (Rp)</label><input id="inHarga" type="number" placeholder="0"></div>
+            <div class="f2">
+              <label>Kondisi</label>
+              <select id="inKondisi"><option>Baik</option><option>Kurang Baik</option></select>
+            </div>
+            <div class="f2 full"><label>Keterangan</label><textarea id="inKet" rows="2" placeholder="Catatan tambahan (opsional)"></textarea></div>
+            <div class="f2"><label>Latitude (opsional)</label><input id="inLat" type="number" step="any" placeholder="mis. -8.3517"></div>
+            <div class="f2"><label>Longitude (opsional)</label><input id="inLng" type="number" step="any" placeholder="mis. 116.5324"></div>
+            <div class="f2" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-ghost" style="width:100%;" onclick="pickOnMap('in')">📍 Ambil dari Peta</button>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addAsset()">
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+              Simpan Aset
+            </button>
+            <button class="btn btn-ghost" onclick="clearForm()">Bersihkan Form</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PETA SEBARAN ASET ============ -->
+    <section id="view-peta" class="view">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Visualisasi Lokasi</div>
+          <h2>Peta Sebaran Aset</h2>
+          <p>Lokasi aset yang sudah diberi koordinat — peta pakai OpenStreetMap (gratis, tanpa API key)</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="f-group">
+          <label>Kategori (KIB)</label>
+          <select id="fPetaKib" onchange="renderMapMarkers()"><option value="">Semua Kategori</option></select>
+        </div>
+        <div class="f-group">
+          <label>Kondisi</label>
+          <select id="fPetaKondisi" onchange="renderMapMarkers()">
+            <option value="">Semua</option>
+            <option value="Baik">Baik</option>
+            <option value="Kurang Baik">Kurang Baik</option>
+          </select>
+        </div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:11.5px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--good);display:inline-block;"></span>Kondisi Baik</span>
+          <span style="font-size:11.5px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block;"></span>Kurang Baik</span>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:0;overflow:hidden;">
+        <div id="mapContainer" style="height:520px;width:100%;"></div>
+      </div>
+      <p style="font-size:11.5px;color:var(--ink-soft);margin-top:10px;">
+        <span id="mapAssetCount">0</span> dari <span id="mapTotalCount">0</span> aset punya koordinat dan tampil di peta.
+        Aset tanpa koordinat bisa ditambahkan lewat form <b>Tambah Aset</b> atau ikon ✏️ Edit di tabel (khusus Admin).
+      </p>
+    </section>
+
+    <!-- ============ PENGAJUAN PENGHAPUSAN (ADMIN) ============ -->
+    <section id="view-hapus" class="view">
+      <div id="adminLockedHapus" class="login-gate">
+        <svg class="ic-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <h3>Khusus Admin</h3>
+        <p>Beralih ke Mode Admin di kiri bawah untuk mengelola pengajuan penghapusan.</p>
+        <button class="btn btn-forest" style="width:100%;" onclick="tryAdminLogin()">Masuk sebagai Admin</button>
+      </div>
+
+      <div id="adminAreaHapus" class="view" style="display:none;">
+
+        <!-- Sub-view: form pengajuan (muncul saat klik ikon hapus di tabel) -->
+        <div id="formHapusView" style="display:none;">
+          <div class="breadcrumb">
+            <button onclick="showHapusList()">
+              <svg class="ic" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M15 18l-6-6 6-6"/></svg>
+              Pengajuan Penghapusan
+            </button>
+            <span class="sep">/</span>
+            <span class="cur">Formulir Pengajuan</span>
+          </div>
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Formulir</div>
+              <h2>Pengajuan Penghapusan Aset</h2>
+              <p>Isi alasan penghapusan — aset baru dihapus permanen setelah pengajuan disetujui</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="form-grid">
+              <div class="f2"><label>Kode Barang</label><input id="hpKode" disabled></div>
+              <div class="f2 full"><label>Nama Barang</label><input id="hpNama" disabled></div>
+              <div class="f2"><label>Kategori</label><input id="hpKib" disabled></div>
+              <div class="f2"><label>Kondisi Saat Ini</label><input id="hpKondisi" disabled></div>
+              <div class="f2">
+                <label>Alasan Penghapusan</label>
+                <select id="hpAlasan">
+                  <option>Rusak Berat</option>
+                  <option>Hilang</option>
+                  <option>Dijual / Dipindahtangankan</option>
+                  <option>Sudah Tidak Digunakan</option>
+                  <option>Lainnya</option>
+                </select>
+              </div>
+              <div class="f2"><label>Tanggal Pengajuan</label><input id="hpTanggal" type="date"></div>
+              <div class="f2 full"><label>Catatan Tambahan</label><textarea id="hpCatatan" rows="3" placeholder="Jelaskan kondisi atau kronologi singkat (opsional)"></textarea></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="submitHapus()">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg>
+                Ajukan Penghapusan
+              </button>
+              <button class="btn btn-ghost" onclick="showHapusList()">Batal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view: daftar pengajuan -->
+        <div id="listHapusView">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Kelola Pengajuan</div>
+              <h2>Pengajuan Penghapusan Aset</h2>
+              <p>Ajukan lewat ikon 🗑 di tabel Daftar Aset, lalu setujui/tolak di sini</p>
+            </div>
+          </div>
+          <div class="table-panel">
+            <div class="table-head">
+              <h3>Daftar Pengajuan</h3>
+              <span class="count" id="hapusCount">0 pengajuan</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Kode</th><th>Nama Barang</th><th>Alasan</th><th>Tanggal</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody id="hapusTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL: EDIT ASET ============ -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3>Edit Aset</h3>
+        <div class="modal-sub" id="editModalCode">-</div>
+      </div>
+      <button class="modal-close" onclick="closeEditModal()">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="f2"><label>Kode Barang</label><input id="edKode"></div>
+        <div class="f2 full"><label>Nama Barang</label><input id="edNama"></div>
+        <div class="f2">
+          <label>Kategori (KIB)</label>
+          <select id="edKib">
+            <option value="KIB A">KIB A — Tanah</option>
+            <option value="KIB B">KIB B — Peralatan & Mesin</option>
+            <option value="KIB C">KIB C — Gedung & Bangunan</option>
+            <option value="KIB D">KIB D — Jalan, Irigasi, Jaringan</option>
+            <option value="KIB E">KIB E — Aset Tetap Lainnya</option>
+          </select>
+        </div>
+        <div class="f2"><label>Merk / Tipe</label><input id="edMerk"></div>
+        <div class="f2">
+          <label>Cara Perolehan</label>
+          <select id="edCara"><option>Pembelian</option><option>Bantuan</option></select>
+        </div>
+        <div class="f2"><label>Tahun Perolehan</label><input id="edTahun" type="number"></div>
+        <div class="f2"><label>Ukuran / Konstruksi</label><input id="edUkuran"></div>
+        <div class="f2"><label>Satuan</label><input id="edSatuan"></div>
+        <div class="f2"><label>Jumlah</label><input id="edJumlah" type="number"></div>
+        <div class="f2"><label>Nilai / Harga (Rp)</label><input id="edHarga" type="number"></div>
+        <div class="f2">
+          <label>Kondisi</label>
+          <select id="edKondisi"><option>Baik</option><option>Kurang Baik</option></select>
+        </div>
+        <div class="f2 full"><label>Keterangan</label><textarea id="edKet" rows="2"></textarea></div>
+        <div class="f2"><label>Latitude (opsional)</label><input id="edLat" type="number" step="any" placeholder="mis. -8.3517"></div>
+        <div class="f2"><label>Longitude (opsional)</label><input id="edLng" type="number" step="any" placeholder="mis. 116.5324"></div>
+        <div class="f2" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-ghost" style="width:100%;" onclick="pickOnMap('ed')">📍 Ambil dari Peta</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: PILIH KOORDINAT DARI PETA ============ -->
+<div class="modal-overlay" id="pickModal">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="modal-head">
+      <div>
+        <h3>Ambil Koordinat dari Peta</h3>
+        <div class="modal-sub">Klik titik lokasi aset di peta</div>
+      </div>
+      <button class="modal-close" onclick="closePickModal()">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="padding:0;">
+      <div id="pickMapContainer" style="height:340px;width:100%;"></div>
+      <div style="padding:14px 22px;font-size:12px;color:var(--ink-soft);" id="pickCoordLabel">Belum ada titik dipilih.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closePickModal()">Batal</button>
+      <button class="btn btn-primary" onclick="confirmPick()">Gunakan Koordinat Ini</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
