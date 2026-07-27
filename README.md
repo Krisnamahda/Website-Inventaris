@@ -121,3 +121,19 @@ terpisah, bukan cuma hosting statis.
   Leaflet.js + gambar peta dari OpenStreetMap). Kalau kotak peta kosong
   dengan tulisan merah, itu tandanya internet/CDN bermasalah saat dibuka,
   bukan bug kode.
+
+## Fitur baru: Login Admin (bukan lagi toggle Warga/Admin)
+
+- Saat pertama dibuka, website tampil sebagai portal publik - warga bisa
+  lihat Dashboard, Daftar Aset, dan Peta Sebaran tanpa perlu login apa-apa.
+- Menu "Tambah Aset" dan "Pengajuan Hapus" tersembunyi dari tampilan publik,
+  baru muncul di sidebar setelah admin login.
+- Tombol Login Admin di kiri bawah sidebar membuka form Username + Password.
+  Kalau salah, muncul pesan error di form itu sendiri.
+- Setelah login berhasil, ada penanda jelas kalau sedang di mode Admin:
+  garis aksen oranye di sisi sidebar, banner oranye di atas halaman, badge
+  hijau "Mode Admin Aktif", dan tombol Logout.
+- Kredensial default (demo): username admin, password sembalun2026 - ganti
+  di js/app.js (ADMIN_USERNAME dan ADMIN_PASSWORD) sebelum dipakai beneran.
+  Ini masih password sederhana yang bisa dilihat kalau orang buka source
+  code - bukan sistem login production-grade.

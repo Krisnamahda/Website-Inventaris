@@ -12,6 +12,7 @@
 
 const STORAGE_KEY = 'simaset_sembalun_assets_v1';
 const REQUEST_KEY = 'simaset_sembalun_requests_v1';
+const ADMIN_USERNAME = 'admin'; // TODO: ganti sebelum dipakai beneran
 const ADMIN_PASSWORD = 'sembalun2026'; // TODO: ganti sebelum dipakai beneran
 
 let assets = [];
@@ -96,34 +97,58 @@ function activateView(view){
   document.getElementById('view-' + view).classList.add('active');
 }
 
-function setRole(role){
-  currentRole = role;
-  document.getElementById('btnUser').classList.toggle('active', role==='user');
-  document.getElementById('btnAdmin').classList.toggle('active', role==='admin');
-  document.getElementById('roleLabel').textContent = role==='admin' ? 'Mode: Admin' : 'Mode: Warga';
+function openLoginModal(){
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginModalErr').textContent = '';
+  document.getElementById('loginModal').classList.add('show');
+  setTimeout(()=> document.getElementById('loginUser').focus(), 50);
+}
 
-  document.getElementById('adminLockedTambah').style.display = role==='admin' ? 'none' : 'block';
-  document.getElementById('adminAreaTambah').style.display = role==='admin' ? 'block' : 'none';
-  document.getElementById('adminLockedHapus').style.display = role==='admin' ? 'none' : 'block';
-  document.getElementById('adminAreaHapus').style.display = role==='admin' ? 'block' : 'none';
+function closeLoginModal(){
+  document.getElementById('loginModal').classList.remove('show');
+}
 
+function submitLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u === ADMIN_USERNAME && p === ADMIN_PASSWORD){
+    sessionStorage.setItem('simaset_is_admin','1');
+    closeLoginModal();
+    enterAdminMode();
+    showToast('Berhasil masuk sebagai Admin');
+  } else {
+    document.getElementById('loginModalErr').textContent = 'Username atau kata sandi salah.';
+  }
+}
+
+function enterAdminMode(){
+  currentRole = 'admin';
+  document.body.classList.add('admin-mode');
+  document.getElementById('adminNavGroup').style.display = 'block';
+  document.getElementById('publicLoginBox').style.display = 'none';
+  document.getElementById('adminStatusBox').style.display = 'block';
+  document.getElementById('adminBanner').style.display = 'flex';
   renderTable();
   renderHapusBadge();
 }
 
-function tryAdminLogin(){
-  switchView(document.getElementById('view-hapus').classList.contains('active') ? 'hapus' : 'tambah');
-  if(currentRole === 'admin') return;
-  const existing = sessionStorage.getItem('simaset_is_admin');
-  if(existing === '1'){ setRole('admin'); return; }
-  const pass = prompt('Masukkan kata sandi admin:');
-  if(pass === null) return;
-  if(pass === ADMIN_PASSWORD){
-    sessionStorage.setItem('simaset_is_admin','1');
-    setRole('admin');
-  } else {
-    showToast('Kata sandi salah', true);
-  }
+function logoutAdmin(){
+  currentRole = 'user';
+  sessionStorage.removeItem('simaset_is_admin');
+  document.body.classList.remove('admin-mode');
+  document.getElementById('adminNavGroup').style.display = 'none';
+  document.getElementById('publicLoginBox').style.display = 'block';
+  document.getElementById('adminStatusBox').style.display = 'none';
+  document.getElementById('adminBanner').style.display = 'none';
+
+  const adminOnlyViews = ['tambah','hapus'];
+  const isOnAdminView = adminOnlyViews.some(v => document.getElementById('view-' + v).classList.contains('active'));
+  if(isOnAdminView) switchView('dashboard');
+
+  renderTable();
+  renderHapusBadge();
+  showToast('Berhasil logout dari mode Admin');
 }
 
 /* ---------------- KATEGORI (DAFTAR ASET) ---------------- */
@@ -662,9 +687,15 @@ function renderAll(){
 document.addEventListener('DOMContentLoaded', () => {
   initData();
   if(sessionStorage.getItem('simaset_is_admin') === '1'){
-    setRole('admin');
+    enterAdminMode();
   }
   document.getElementById('editModal').addEventListener('click', (e) => {
     if(e.target.id === 'editModal') closeEditModal();
+  });
+  document.getElementById('loginModal').addEventListener('click', (e) => {
+    if(e.target.id === 'loginModal') closeLoginModal();
+  });
+  document.getElementById('pickModal').addEventListener('click', (e) => {
+    if(e.target.id === 'pickModal') closePickModal();
   });
 });

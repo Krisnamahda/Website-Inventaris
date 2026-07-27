@@ -77,14 +77,23 @@ svg.ic{ width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.
 .nav-item.active .badge{ background:rgba(255,255,255,.28); }
 
 .sidebar-foot{ margin-top:auto; padding-top:18px; border-top:1px solid rgba(255,255,255,.12); }
-.role-box{ background:rgba(255,255,255,.07); border-radius:12px; padding:12px; font-size:12px; }
-.role-box .cur{ color:#a9bfad; font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; font-weight:700;}
-.role-switch{ display:flex; gap:6px; }
-.role-switch button{
-  flex:1; border:1px solid rgba(255,255,255,.15); background:transparent; color:#cfd9d0; font-size:11.5px;
-  font-weight:700; padding:7px 0; border-radius:8px; cursor:pointer; transition:.15s;
+.foot-caption{ font-size:10px; text-transform:uppercase; letter-spacing:.6px; color:#8ba48f; font-weight:700; margin-bottom:8px; }
+.btn-sunrise-outline{ background:transparent; border:1.5px solid var(--sunrise); color:#ffcbb8; }
+.btn-sunrise-outline:hover{ background:rgba(235,88,65,.15); color:#fff; }
+.admin-status-pill{
+  display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:#c8f0d8;
+  background:rgba(47,143,91,.18); border:1px solid rgba(47,143,91,.4); border-radius:8px; padding:8px 10px; margin-bottom:8px;
 }
-.role-switch button.active{ background:#fff; color:var(--forest); border-color:#fff; }
+.dot-live{ width:7px; height:7px; border-radius:50%; background:#3ecb77; box-shadow:0 0 0 3px rgba(62,203,119,.25); flex-shrink:0; }
+.btn-ghost-dark{ background:rgba(255,255,255,.08); color:#e2e8e3; border:1px solid rgba(255,255,255,.15); }
+.btn-ghost-dark:hover{ background:rgba(255,255,255,.15); }
+
+.admin-banner{
+  display:none; align-items:center; gap:10px; background:var(--sunrise); color:#fff; font-size:12.5px; font-weight:600;
+  padding:10px 16px; border-radius:10px; margin-bottom:18px;
+}
+.admin-banner svg{ width:16px; height:16px; flex-shrink:0; }
+body.admin-mode .sidebar{ box-shadow: inset 4px 0 0 var(--sunrise); }
 
 /* ---------------- MAIN ---------------- */
 .main{ flex:1; min-width:0; padding:30px 36px 60px; max-width:1320px; }
