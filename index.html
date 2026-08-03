@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIMASET — Sistem Informasi Aset Desa Sembalun</title>
+<title>SIMALUN — Sistem Informasi Aset Desa Sembalun</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
@@ -17,7 +17,7 @@
     <div class="sidebar-brand">
       <img src="assets/logo.png" alt="Logo Desa Sembalun">
       <div>
-        <div class="name">SIMASET</div>
+        <div class="name">SIMALUN</div>
         <div class="place">Desa Sembalun</div>
       </div>
     </div>
@@ -59,7 +59,7 @@
       </div>
       <div id="adminStatusBox" style="display:none;">
         <div class="admin-status-pill">
-          <span class="dot-live"></span> Mode Admin Aktif
+          <span class="dot-live"></span> <span id="adminStatusLabel">Mode Admin Aktif</span>
         </div>
         <button class="btn btn-ghost-dark" style="width:100%;" onclick="logoutAdmin()">Logout</button>
       </div>
@@ -70,7 +70,7 @@
   <main class="main">
     <div id="adminBanner" class="admin-banner" style="display:none;">
       <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-      Anda masuk sebagai <b>Admin</b> — perubahan tersimpan langsung dan terlihat oleh semua pengunjung.
+      Anda masuk sebagai <b id="adminBannerRole">Admin</b> — perubahan tersimpan langsung dan terlihat oleh semua pengunjung.
     </div>
 
     <!-- ============ DASHBOARD ============ -->
@@ -250,7 +250,20 @@
 
         <div class="panel">
           <div class="form-grid">
-            <div class="f2"><label>Kode Barang</label><input id="inKode" placeholder="mis. 02.06.01.05.08"></div>
+            <div class="f2 full">
+              <label>Kode Barang (5 segmen)</label>
+              <div class="kode-group">
+                <input id="inKode1" maxlength="2" inputmode="numeric" placeholder="02" onkeyup="autoTabKode(this,'inKode2')">
+                <span class="kode-dot">.</span>
+                <input id="inKode2" maxlength="2" inputmode="numeric" placeholder="05" onkeyup="autoTabKode(this,'inKode3')">
+                <span class="kode-dot">.</span>
+                <input id="inKode3" maxlength="2" inputmode="numeric" placeholder="07" onkeyup="autoTabKode(this,'inKode4')">
+                <span class="kode-dot">.</span>
+                <input id="inKode4" maxlength="2" inputmode="numeric" placeholder="06" onkeyup="autoTabKode(this,'inKode5')">
+                <span class="kode-dot">.</span>
+                <input id="inKode5" maxlength="2" inputmode="numeric" placeholder="03">
+              </div>
+            </div>
             <div class="f2 full"><label>Nama Barang</label><input id="inNama" placeholder="mis. Kursi Rapat Kayu"></div>
             <div class="f2">
               <label>Kategori (KIB)</label>
@@ -387,7 +400,7 @@
             <div>
               <div class="eyebrow">Kelola Pengajuan</div>
               <h2>Pengajuan Penghapusan Aset</h2>
-              <p>Ajukan lewat ikon 🗑 di tabel Daftar Aset, lalu setujui/tolak di sini</p>
+              <p>Ajukan lewat ikon 🗑 di tabel Daftar Aset — hanya Kepala Desa yang bisa menyetujui/menolak</p>
             </div>
           </div>
           <div class="table-panel">
@@ -454,7 +467,20 @@
     </div>
     <div class="modal-body">
       <div class="form-grid">
-        <div class="f2"><label>Kode Barang</label><input id="edKode"></div>
+        <div class="f2 full">
+          <label>Kode Barang (5 segmen)</label>
+          <div class="kode-group">
+            <input id="edKode1" maxlength="2" inputmode="numeric" placeholder="02" onkeyup="autoTabKode(this,'edKode2')">
+            <span class="kode-dot">.</span>
+            <input id="edKode2" maxlength="2" inputmode="numeric" placeholder="05" onkeyup="autoTabKode(this,'edKode3')">
+            <span class="kode-dot">.</span>
+            <input id="edKode3" maxlength="2" inputmode="numeric" placeholder="07" onkeyup="autoTabKode(this,'edKode4')">
+            <span class="kode-dot">.</span>
+            <input id="edKode4" maxlength="2" inputmode="numeric" placeholder="06" onkeyup="autoTabKode(this,'edKode5')">
+            <span class="kode-dot">.</span>
+            <input id="edKode5" maxlength="2" inputmode="numeric" placeholder="03">
+          </div>
+        </div>
         <div class="f2 full"><label>Nama Barang</label><input id="edNama"></div>
         <div class="f2">
           <label>Kategori (KIB)</label>

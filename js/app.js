@@ -14,6 +14,8 @@ const STORAGE_KEY = 'simaset_sembalun_assets_v1';
 const REQUEST_KEY = 'simaset_sembalun_requests_v1';
 const ADMIN_USERNAME = 'admin'; // TODO: ganti sebelum dipakai beneran
 const ADMIN_PASSWORD = 'sembalun2026'; // TODO: ganti sebelum dipakai beneran
+const KADES_USERNAME = 'kepaladesa'; // TODO: ganti sebelum dipakai beneran
+const KADES_PASSWORD = 'sembalun2026kades'; // TODO: ganti sebelum dipakai beneran
 
 let assets = [];
 let requests = [];          // pengajuan penghapusan
@@ -69,6 +71,24 @@ async function loadFromRemoteSource(){
 function fmtRupiah(n){ return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); }
 function kibLabel(k){ return KIB_META[k] ? 'KIB ' + k.split(' ')[1] + ' — ' + KIB_META[k].name : k; }
 
+// Kode Barang diinput sebagai 5 segmen 2-digit (mis. 02.05.07.06.03).
+// prefix = 'in' (form Tambah Aset) atau 'ed' (modal Edit Aset).
+function joinKode(prefix){
+  const parts = [1,2,3,4,5].map(n => (document.getElementById(prefix + 'Kode' + n).value || '').trim());
+  if(parts.every(p => p === '')) return '-';
+  return parts.map(p => p || '00').join('.');
+}
+function splitKode(prefix, kode){
+  const parts = (kode && kode !== '-') ? String(kode).split('.') : [];
+  for(let i=0;i<5;i++){
+    document.getElementById(prefix + 'Kode' + (i+1)).value = parts[i] || '';
+  }
+}
+function autoTabKode(el, nextId){
+  el.value = el.value.replace(/[^0-9]/g, '').slice(0,2);
+  if(el.value.length >= 2 && nextId) document.getElementById(nextId).focus();
+}
+
 function showToast(msg, isErr){
   const t = document.getElementById('toast');
   t.textContent = (isErr ? '⚠ ' : '✓ ') + msg;
@@ -113,30 +133,42 @@ function submitLogin(){
   const u = document.getElementById('loginUser').value.trim();
   const p = document.getElementById('loginPass').value;
   if(u === ADMIN_USERNAME && p === ADMIN_PASSWORD){
-    sessionStorage.setItem('simaset_is_admin','1');
+    sessionStorage.setItem('simaset_role','admin');
     closeLoginModal();
-    enterAdminMode();
+    enterAdminMode('admin');
     showToast('Berhasil masuk sebagai Admin');
+  } else if(u === KADES_USERNAME && p === KADES_PASSWORD){
+    sessionStorage.setItem('simaset_role','kades');
+    closeLoginModal();
+    enterAdminMode('kades');
+    showToast('Berhasil masuk sebagai Kepala Desa');
   } else {
     document.getElementById('loginModalErr').textContent = 'Username atau kata sandi salah.';
   }
 }
 
-function enterAdminMode(){
-  currentRole = 'admin';
+function enterAdminMode(role){
+  currentRole = role; // 'admin' atau 'kades'
   document.body.classList.add('admin-mode');
   document.getElementById('adminNavGroup').style.display = 'block';
   document.getElementById('publicLoginBox').style.display = 'none';
   document.getElementById('adminStatusBox').style.display = 'block';
   document.getElementById('adminBanner').style.display = 'flex';
+
+  const roleName = role === 'kades' ? 'Kepala Desa' : 'Admin';
+  document.getElementById('adminStatusLabel').textContent = 'Mode ' + roleName + ' Aktif';
+  document.getElementById('adminBannerRole').textContent = roleName;
+  document.body.classList.toggle('kades-mode', role === 'kades');
+
   renderTable();
+  renderHapusTable();
   renderHapusBadge();
 }
 
 function logoutAdmin(){
   currentRole = 'user';
-  sessionStorage.removeItem('simaset_is_admin');
-  document.body.classList.remove('admin-mode');
+  sessionStorage.removeItem('simaset_role');
+  document.body.classList.remove('admin-mode', 'kades-mode');
   document.getElementById('adminNavGroup').style.display = 'none';
   document.getElementById('publicLoginBox').style.display = 'block';
   document.getElementById('adminStatusBox').style.display = 'none';
@@ -147,8 +179,9 @@ function logoutAdmin(){
   if(isOnAdminView) switchView('dashboard');
 
   renderTable();
+  renderHapusTable();
   renderHapusBadge();
-  showToast('Berhasil logout dari mode Admin');
+  showToast('Berhasil logout');
 }
 
 /* ---------------- KATEGORI (DAFTAR ASET) ---------------- */
@@ -325,7 +358,7 @@ function renderTable(){
       <td>${fmtRupiah((a.harga||0)*(a.jumlah||1))}</td>
       <td><span class="cond-tag ${a.keadaan==='Baik' ? 'cond-baik' : 'cond-kurang'}">${a.keadaan}</span></td>
       <td style="max-width:150px;color:var(--ink-soft);">${a.keterangan==='-' ? '' : (a.keterangan||'')}</td>
-      <td>${currentRole==='admin' ? `
+      <td>${(currentRole==='admin' || currentRole==='kades') ? `
         <div class="row-actions">
           <button class="action-icon" title="Edit" onclick="openEditModal('${a.no}')">
             <svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
@@ -359,7 +392,7 @@ function addAsset(){
 
   const newItem = {
     no: 'new-' + Date.now(),
-    kodeBarang: document.getElementById('inKode').value || '-',
+    kodeBarang: joinKode('in'),
     register: '-',
     nama,
     kib: document.getElementById('inKib').value,
@@ -384,7 +417,8 @@ function addAsset(){
 }
 
 function clearForm(){
-  ['inKode','inNama','inMerk','inTahun','inUkuran','inSatuan','inHarga','inKet','inLat','inLng'].forEach(id => document.getElementById(id).value = '');
+  ['inNama','inMerk','inTahun','inUkuran','inSatuan','inHarga','inKet','inLat','inLng'].forEach(id => document.getElementById(id).value = '');
+  [1,2,3,4,5].forEach(n => document.getElementById('inKode'+n).value = '');
   document.getElementById('inJumlah').value = 1;
   document.getElementById('inKib').value = 'KIB B';
   document.getElementById('inCara').value = 'Pembelian';
@@ -398,7 +432,7 @@ function openEditModal(no){
   if(!a) return;
   editingAssetNo = no;
   document.getElementById('editModalCode').textContent = (a.kodeBarang||'-') + ' · ' + kibLabel(a.kib);
-  document.getElementById('edKode').value = a.kodeBarang || '';
+  splitKode('ed', a.kodeBarang);
   document.getElementById('edNama').value = a.nama || '';
   document.getElementById('edKib').value = a.kib || 'KIB B';
   document.getElementById('edMerk').value = a.merk==='-' ? '' : (a.merk||'');
@@ -426,7 +460,7 @@ function saveEdit(){
   const nama = document.getElementById('edNama').value.trim();
   if(!nama){ showToast('Nama barang wajib diisi', true); return; }
 
-  a.kodeBarang = document.getElementById('edKode').value || '-';
+  a.kodeBarang = joinKode('ed');
   a.nama = nama;
   a.kib = document.getElementById('edKib').value;
   a.merk = document.getElementById('edMerk').value || '-';
@@ -497,7 +531,7 @@ function submitHapus(){
 function renderHapusBadge(){
   const pending = requests.filter(r => r.status === 'Menunggu Persetujuan').length;
   const badge = document.getElementById('navHapusBadge');
-  if(currentRole === 'admin' && pending > 0){
+  if((currentRole === 'admin' || currentRole === 'kades') && pending > 0){
     badge.style.display = 'inline-block';
     badge.textContent = pending;
   } else {
@@ -514,11 +548,18 @@ function renderHapusTable(){
   }
   tbody.innerHTML = requests.slice().reverse().map(r => {
     const statusCls = r.status==='Disetujui' ? 'status-disetujui' : (r.status==='Ditolak' ? 'status-ditolak' : 'status-menunggu');
-    const actions = r.status === 'Menunggu Persetujuan' ? `
+    let actions;
+    if(r.status !== 'Menunggu Persetujuan'){
+      actions = '<span style="color:var(--ink-soft);font-size:11.5px;">Selesai</span>';
+    } else if(currentRole === 'kades'){
+      actions = `
       <div class="row-actions">
         <button class="btn btn-forest" style="padding:5px 10px;font-size:11px;" onclick="decideHapus('${r.id}', 'Disetujui')">Setujui</button>
         <button class="btn btn-outline-bad" style="padding:5px 10px;font-size:11px;" onclick="decideHapus('${r.id}', 'Ditolak')">Tolak</button>
-      </div>` : '<span style="color:var(--ink-soft);font-size:11.5px;">Selesai</span>';
+      </div>`;
+    } else {
+      actions = '<span style="color:var(--ink-soft);font-size:11.5px;">Menunggu Kepala Desa</span>';
+    }
     return `
       <tr>
         <td>${r.kodeBarang || '-'}</td>
@@ -532,6 +573,7 @@ function renderHapusTable(){
 }
 
 function decideHapus(id, decision){
+  if(currentRole !== 'kades'){ showToast('Hanya Kepala Desa yang bisa menyetujui/menolak', true); return; }
   const req = requests.find(r => r.id === id);
   if(!req) return;
   req.status = decision;
@@ -686,8 +728,9 @@ function renderAll(){
 
 document.addEventListener('DOMContentLoaded', () => {
   initData();
-  if(sessionStorage.getItem('simaset_is_admin') === '1'){
-    enterAdminMode();
+  const savedRole = sessionStorage.getItem('simaset_role');
+  if(savedRole === 'admin' || savedRole === 'kades'){
+    enterAdminMode(savedRole);
   }
   document.getElementById('editModal').addEventListener('click', (e) => {
     if(e.target.id === 'editModal') closeEditModal();

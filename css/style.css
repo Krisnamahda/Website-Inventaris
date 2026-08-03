@@ -41,9 +41,11 @@ body{
   color:var(--ink);
   min-height:100vh;
   background-image:
-    radial-gradient(circle at 100% 0%, rgba(127,158,234,.07), transparent 40%),
-    radial-gradient(circle at 0% 100%, rgba(235,88,65,.05), transparent 45%),
-    repeating-linear-gradient(45deg, rgba(20,54,27,.025) 0px, rgba(20,54,27,.025) 1px, transparent 1px, transparent 14px);
+    linear-gradient(rgba(251,249,243,.55), rgba(251,249,243,.72)),
+    url('../assets/bg-sembalun.jpg');
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
   background-attachment:fixed;
 }
 button, input, select, textarea{ font-family:inherit; }
@@ -94,6 +96,10 @@ svg.ic{ width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.
 }
 .admin-banner svg{ width:16px; height:16px; flex-shrink:0; }
 body.admin-mode .sidebar{ box-shadow: inset 4px 0 0 var(--sunrise); }
+body.kades-mode .sidebar{ box-shadow: inset 4px 0 0 var(--gold); }
+body.kades-mode .admin-banner{ background:var(--gold); }
+body.kades-mode .admin-status-pill{ background:rgba(201,154,61,.18); border-color:rgba(201,154,61,.4); color:#fff3da; }
+body.kades-mode .dot-live{ background:var(--gold); box-shadow:0 0 0 3px rgba(201,154,61,.3); }
 
 /* ---------------- MAIN ---------------- */
 .main{ flex:1; min-width:0; padding:30px 36px 60px; max-width:1320px; }
@@ -242,6 +248,13 @@ tbody tr:hover{ background:var(--river-pale); }
 }
 .f2 input:focus, .f2 select:focus, .f2 textarea:focus{ outline:2px solid var(--river); background:#fff; }
 .f2 input:disabled{ background:var(--paper-dim); color:var(--ink-soft); }
+.kode-group{ display:flex; align-items:center; gap:4px; }
+.kode-group input{
+  width:44px; text-align:center; border:1px solid var(--line); border-radius:8px; padding:9px 4px;
+  font-size:13px; font-family:var(--font-mono); background:var(--paper); letter-spacing:.5px;
+}
+.kode-group input:focus{ outline:2px solid var(--river); background:#fff; }
+.kode-dot{ color:var(--ink-soft); font-weight:700; }
 .form-actions{ display:flex; gap:10px; margin-top:18px; }
 
 .login-gate{ max-width:380px; margin:60px auto; background:#fff; border-radius:var(--radius); border:1px solid var(--line); padding:32px; text-align:center; }

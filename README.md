@@ -137,3 +137,39 @@ terpisah, bukan cuma hosting statis.
   di js/app.js (ADMIN_USERNAME dan ADMIN_PASSWORD) sebelum dipakai beneran.
   Ini masih password sederhana yang bisa dilihat kalau orang buka source
   code - bukan sistem login production-grade.
+
+## Fitur baru: Kode Barang 5 Segmen + Role Kepala Desa
+
+### Kode Barang jadi 5 kotak
+Form Tambah Aset dan popup Edit Aset sekarang punya 5 kotak kecil (2 digit
+per kotak) untuk Kode Barang, bukan satu kotak teks panjang. Ketik 2 angka,
+otomatis pindah ke kotak berikutnya. Contoh: isi 02, 05, 07, 06, 03 akan
+tersimpan sebagai 02.05.07.06.03.
+
+### Role kedua: Kepala Desa
+Sekarang ada 2 jenis akun admin:
+
+- Admin - username admin, password sembalun2026
+  Bisa tambah aset, edit aset, dan mengajukan penghapusan aset.
+  Tidak bisa menyetujui pengajuan penghapusannya sendiri.
+
+- Kepala Desa - username kepaladesa, password sembalun2026kades
+  Bisa semua yang bisa dilakukan Admin, ditambah kewenangan menyetujui
+  atau menolak pengajuan penghapusan aset. Aset baru benar-benar terhapus
+  setelah Kepala Desa menekan Setujui.
+
+Keduanya login lewat tombol Login Admin yang sama - sistem otomatis
+mendeteksi username/password mana yang cocok dan menyesuaikan hak aksesnya.
+Mode Kepala Desa punya aksen warna emas (beda dari aksen oranye Admin biasa)
+supaya gampang dibedakan siapa yang sedang login.
+
+Ganti kedua pasang username/password ini di js/app.js (ADMIN_USERNAME,
+ADMIN_PASSWORD, KADES_USERNAME, KADES_PASSWORD) sebelum dipakai beneran.
+
+## Fitur baru: Foto latar belakang
+
+Background halaman yang tadinya putih polos sekarang pakai foto Sembalun
+(assets/bg-sembalun.jpg) dengan overlay krem transparan supaya teks dan
+kartu tetap gampang dibaca. Untuk ganti fotonya, tinggal timpa file
+assets/bg-sembalun.jpg dengan foto lain (nama file harus sama), atau ubah
+path-nya di css/style.css bagian body { background-image: ... }.
